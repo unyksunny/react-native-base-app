@@ -1,8 +1,12 @@
 import { usePokemonStore } from "@/store/pokemonStore";
-import { Asset } from "expo-asset";
 import { router } from "expo-router";
 import { useEffect } from "react";
-import { ActivityIndicator, Image, ImageBackground, View } from "react-native";
+import {
+  ActivityIndicator,
+  Image,
+  ImageBackground,
+  View
+} from "react-native";
 
 export default function Index() {
   const { appendPokemons, incrementOffset } = usePokemonStore();
@@ -10,43 +14,36 @@ export default function Index() {
   useEffect(() => {
     let isMounted = true;
 
+    async function fetchInitialData() {
+      const response = await fetch(
+        `https://pokeapi.co/api/v2/pokemon?limit=10&offset=0`,
+      );
+      const data = await response.json();
+
+      const detailed = await Promise.all(
+        data.results.map(async (pokemon: any) => {
+          const res = await fetch(pokemon.url);
+          const details = await res.json();
+
+          return {
+            id: details.id,
+            name: details.name,
+            image: details.sprites.front_default,
+            sprites: details.sprites,
+            types: details.types,
+          };
+        }),
+      );
+
+      appendPokemons(detailed);
+      incrementOffset();
+    }
+
     async function init() {
       try {
         await Promise.all([
-          // preload images
-          Asset.loadAsync([
-            require("../assets/images/splash.jpg"),
-            require("../assets/images/Pokédex_logo.png"),
-          ]),
-
-          // fetch first page
-          (async () => {
-            const response = await fetch(
-              `https://pokeapi.co/api/v2/pokemon?limit=10&offset=0`,
-            );
-            const data = await response.json();
-
-            const detailed = await Promise.all(
-              data.results.map(async (pokemon: any) => {
-                const res = await fetch(pokemon.url);
-                const details = await res.json();
-
-                return {
-                  id: details.id,
-                  name: details.name,
-                  image: details.sprites.front_default,
-                  sprites: details.sprites,
-                  types: details.types,
-                };
-              }),
-            );
-
-            appendPokemons(detailed);
-            incrementOffset();
-          })(),
-
-          // enforce minimum 5 seconds splash
-          new Promise((resolve) => setTimeout(resolve, 5000)),
+          fetchInitialData(), // API
+          new Promise((res) => setTimeout(res, 5000)), // minimum splash time
         ]);
       } catch (e) {
         console.log(e);
@@ -68,13 +65,16 @@ export default function Index() {
     <ImageBackground
       source={require("../assets/images/splash.jpg")}
       resizeMode="cover"
-      className="flex-1"
-      imageStyle={{ alignSelf: "center", height: "100%", width: "100%" }}
+      style={{
+        flex: 1,
+        justifyContent: "center",
+        alignItems: "center",
+      }}
     >
-      <View className="flex-1 bg-black/40 justify-center items-center">
+      <View className="flex-1 justify-center items-center">
         <Image
-          source={require("../assets/images/Pokédex_logo.png")}
-          className="w-64 h-24"
+          source={require("../assets/images/Pokedex_logo.png")}
+          className="w-56 h-24"
           resizeMode="contain"
         />
         <ActivityIndicator size="large" color="#ffffff" className="mt-6" />

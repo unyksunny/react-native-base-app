@@ -20,7 +20,7 @@ export const PokemonCard = ({ data }: PokemonCardProps) => {
             0.4, // 40% opacity
           ),
         }}
-        className="p-4 rounded-lg shadow-sm "
+        className="p-4 rounded-lg"
       >
         <Text className="text-xl font-bold capitalize text-center">
           {data.name}
@@ -30,10 +30,11 @@ export const PokemonCard = ({ data }: PokemonCardProps) => {
         </Text>
 
         <View className="flex gap-4 flex-row">
-          <View className="h-40 w-full">
+          <View style={{ height: 160, width: "100%" }}>
             <Image
               source={{ uri: data.sprites.front_default }}
-              className="w-full h-full object-cover"
+              style={{ width: "100%", height: "100%" }}
+              resizeMode="contain"
             />
           </View>
         </View>
